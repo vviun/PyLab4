@@ -1,0 +1,167 @@
+{% extends "layouts/base.html" %}
+{% import "components/macros.html" as ui %}
+
+{% block title %}Dashboard | GeoTrace{% endblock %}
+
+{% block page %}
+<section class="page-hero dashboard-hero">
+    <div class="hero-copy">
+        <span class="eyebrow">{{ dashboard.eyebrow }}</span>
+        <h1>{{ dashboard.title }}</h1>
+        <p class="page-lead">{{ dashboard.description }}</p>
+
+        <div class="quick-action-group">
+            {% for example in dashboard.lookup_examples %}
+                <button
+                    type="button"
+                    class="quick-action"
+                    data-prefill-ip="{{ example.value }}"
+                    data-prefill-target="#ip-address-input"
+                >
+                    <span>{{ example.label }}</span>
+                    <small>{{ example.description }}</small>
+                </button>
+            {% endfor %}
+        </div>
+    </div>
+
+    <aside class="lookup-card panel">
+        <div class="panel-header">
+            <span class="section-label">Lookup console</span>
+            <h2>Validate and resolve an IP address</h2>
+            <p>{{ dashboard.lookup_hint }}</p>
+        </div>
+
+        <form method="post" action="/lookup" class="stack-form" data-loading-form>
+            <label class="field" for="ip-address-input">
+                <span>IP address</span>
+                <input
+                    id="ip-address-input"
+                    name="ip_address"
+                    type="text"
+                    inputmode="text"
+                    placeholder="8.8.8.8 or 2001:4860:4860::8888"
+                    value="{{ dashboard.lookup_value }}"
+                    autocomplete="off"
+                    required
+                >
+            </label>
+
+            <button type="submit" class="button button--primary button--wide">
+                <span class="button-label">Run lookup</span>
+                <span class="button-spinner" aria-hidden="true"></span>
+            </button>
+        </form>
+
+        <div class="metric-grid">
+            {% for metric in dashboard.metrics %}
+                {{ ui.metric_card(metric) }}
+            {% endfor %}
+        </div>
+    </aside>
+</section>
+
+<section class="dashboard-layout">
+    <article class="panel panel--history">
+        <div class="panel-header panel-header--row">
+            <div>
+                <span class="section-label">Saved history</span>
+                <h2>Recent lookup records</h2>
+                <p>{{ dashboard.history_caption }}</p>
+            </div>
+
+            {% if dashboard.has_latest_result %}
+                <a href="/result" class="button button--secondary">Open latest result</a>
+            {% endif %}
+        </div>
+
+        {% if dashboard.history_rows %}
+            <div class="table-shell">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>IP / location</th>
+                            <th>Timezone</th>
+                            <th>ISP</th>
+                            <th>Coordinates</th>
+                            <th>Saved at</th>
+                            <th class="actions-column">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in dashboard.history_rows %}
+                            <tr>
+                                <td data-label="IP / location">
+                                    <div class="table-primary">{{ row.ip_address }}</div>
+                                    <div class="table-secondary">{{ row.location }}</div>
+                                </td>
+                                <td data-label="Timezone">{{ row.timezone }}</td>
+                                <td data-label="ISP">{{ row.isp }}</td>
+                                <td data-label="Coordinates" class="is-monospace">{{ row.coordinates }}</td>
+                                <td data-label="Saved at">
+                                    <time datetime="{{ row.requested_at_iso }}">{{ row.requested_at_label }}</time>
+                                </td>
+                                <td data-label="Actions">
+                                    <div class="table-actions">
+                                        <a class="table-link" href="/history/{{ row.id }}">Inspect</a>
+                                        <button
+                                            type="button"
+                                            class="table-button"
+                                            data-prefill-ip="{{ row.ip_address }}"
+                                            data-prefill-target="#ip-address-input"
+                                        >
+                                            Reuse
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="table-button"
+                                            data-copy-text="{{ row.ip_address }}"
+                                        >
+                                            Copy
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            {{ ui.empty_state(
+                "No saved lookups yet",
+                "Submit a valid IP address to create the first persisted record and unlock the detailed result flow."
+            ) }}
+        {% endif %}
+    </article>
+
+    <aside class="sidebar-stack">
+        <article class="panel">
+            <div class="panel-header">
+                <span class="section-label">Operational insight</span>
+                <h2>Current workspace snapshot</h2>
+                <p>These indicators are derived from the recent persisted history window.</p>
+            </div>
+
+            <div class="insight-grid">
+                {% for insight in dashboard.insights %}
+                    {{ ui.insight_card(insight) }}
+                {% endfor %}
+            </div>
+        </article>
+
+        <article class="panel panel--accent">
+            <div class="panel-header">
+                <span class="section-label">Workflow notes</span>
+                <h2>Why the flow feels tighter now</h2>
+                <p>The interface favors explicit states, clear hierarchy, and small practical affordances.</p>
+            </div>
+
+            <ul class="check-list">
+                {% for point in dashboard.workflow_points %}
+                    <li>{{ point }}</li>
+                {% endfor %}
+            </ul>
+        </article>
+    </aside>
+</section>
+{% endblock %}

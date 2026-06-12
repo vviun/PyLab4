@@ -1,0 +1,81 @@
+{% extends "layouts/base.html" %}
+{% import "components/macros.html" as ui %}
+
+{% block title %}Result | GeoTrace{% endblock %}
+
+{% block page %}
+<section class="page-hero result-hero">
+    <div class="hero-copy">
+        <span class="eyebrow">{{ result_page.eyebrow }}</span>
+        <h1 class="result-title">{{ result_page.title }}</h1>
+        <p class="page-lead">{{ result_page.description }}</p>
+        <p class="context-note">{{ result_page.context_note }}</p>
+
+        <div class="hero-actions">
+            <a href="{{ result_page.back_href }}" class="button button--secondary">{{ result_page.back_label }}</a>
+
+            {% if result_page.primary_action_href %}
+                <a href="{{ result_page.primary_action_href }}" class="button button--ghost">{{ result_page.primary_action_label }}</a>
+            {% endif %}
+
+            <button type="button" class="button button--ghost" data-copy-text="{{ result_page.title }}">Copy IP</button>
+        </div>
+    </div>
+
+    <div class="metric-grid">
+        {% for metric in result_page.highlight_metrics %}
+            {{ ui.metric_card(metric) }}
+        {% endfor %}
+    </div>
+</section>
+
+<section class="result-layout">
+    <div class="detail-stack">
+        {% for section in result_page.detail_sections %}
+            {{ ui.detail_section(section) }}
+        {% endfor %}
+
+        <article class="panel payload-panel">
+            <div class="panel-header">
+                <span class="section-label">Provider payload</span>
+                <h2>Raw upstream response snapshot</h2>
+                <p>The normalized UI above is derived from this provider payload stored with the lookup record.</p>
+            </div>
+
+            <details class="payload-disclosure">
+                <summary>Open raw JSON payload</summary>
+                <pre class="code-block">{{ result_page.provider_payload_json }}</pre>
+            </details>
+        </article>
+    </div>
+
+    <aside class="sidebar-stack">
+        <article class="panel">
+            <div class="panel-header">
+                <span class="section-label">Related history</span>
+                <h2>Other recent saved records</h2>
+                <p>Use the sidebar to jump across nearby persisted results without losing context.</p>
+            </div>
+
+            {% if result_page.related_history %}
+                <div class="related-records">
+                    {% for row in result_page.related_history %}
+                        <a href="/history/{{ row.id }}" class="related-record">
+                            <div>
+                                <strong>{{ row.ip_address }}</strong>
+                                <span>{{ row.location }}</span>
+                            </div>
+                            <time datetime="{{ row.requested_at_iso }}">{{ row.requested_at_label }}</time>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                {{ ui.empty_state(
+                    "No adjacent records",
+                    "The current result is the only saved record in the recent history window."
+                ) }}
+            {% endif %}
+        </article>
+    </aside>
+</section>
+{% endblock %}

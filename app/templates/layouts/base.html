@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}GeoTrace{% endblock %}</title>
+    <meta name="description" content="Protected IP geolocation workspace built with FastAPI, Jinja2, and MongoDB.">
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="{{ request.url_for('static', path='css/styles.css') }}?v={{ request.app.state.asset_version }}">
+    <script type="module" src="{{ request.url_for('static', path='js/app.js') }}?v={{ request.app.state.asset_version }}"></script>
+</head>
+<body>
+    <div class="app-backdrop" aria-hidden="true"></div>
+
+    <div class="app-shell">
+        {% include "components/site_header.html" %}
+
+        <main class="app-main">
+            {% include "components/flash_stack.html" %}
+            {% block page %}{% endblock %}
+        </main>
+    </div>
+
+    <div class="sr-only" aria-live="polite" data-live-region></div>
+</body>
+</html>

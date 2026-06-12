@@ -1,0 +1,32 @@
+<header class="site-header">
+    <nav class="site-nav" aria-label="Primary navigation">
+        <a class="brand-lockup" href="/">
+            <span class="brand-mark">G</span>
+            <span class="brand-copy">
+                <strong>GeoTrace</strong>
+                <span>Academic IP intelligence workspace</span>
+            </span>
+        </a>
+
+        <div class="site-nav-cluster">
+            <span class="meta-pill">FastAPI + Jinja2 + MongoDB</span>
+            <span class="meta-pill">Author: Валерія В'юн</span>
+
+            {% if current_user %}
+                <div class="nav-links">
+                    <a href="/" class="nav-link {% if request.url.path == '/' %}is-active{% endif %}">Dashboard</a>
+                    <a href="/result" class="nav-link {% if request.url.path == '/result' or request.url.path.startswith('/history/') %}is-active{% endif %}">Result</a>
+                    <span class="nav-user">{{ current_user.username }}</span>
+                    <form method="post" action="/logout" class="inline-form">
+                        <button type="submit" class="nav-button">Sign out</button>
+                    </form>
+                </div>
+            {% else %}
+                <div class="nav-links">
+                    <a href="/login" class="nav-link {% if request.url.path == '/login' %}is-active{% endif %}">Login</a>
+                    <a href="/register" class="nav-button nav-button--accent {% if request.url.path == '/register' %}is-active{% endif %}">Register</a>
+                </div>
+            {% endif %}
+        </div>
+    </nav>
+</header>

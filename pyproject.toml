@@ -1,0 +1,36 @@
+[project]
+name = "geotrace-workspace"
+version = "1.1.0"
+description = "Protected IP geolocation workspace built with FastAPI, Jinja2, MongoDB, and uv."
+readme = "README.md"
+authors = [{ name = "Валерія В'юн" }]
+requires-python = ">=3.12"
+dependencies = [
+    "bcrypt>=4.3.0",
+    "fastapi>=0.115.0",
+    "httpx>=0.28.1",
+    "itsdangerous>=2.2.0",
+    "jinja2>=3.1.6",
+    "motor>=3.7.1",
+    "pydantic-settings>=2.11.0",
+    "pyjwt>=2.10.1",
+    "python-multipart>=0.0.20",
+    "uvicorn[standard]>=0.34.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4.0",
+    "ruff>=0.12.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.uv]
+package = false

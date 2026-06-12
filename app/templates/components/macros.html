@@ -1,0 +1,49 @@
+{% macro metric_card(metric) -%}
+    <article class="metric-card">
+        <span class="metric-label">{{ metric.label }}</span>
+        <strong class="metric-value">{{ metric.value }}</strong>
+        <p class="metric-caption">{{ metric.caption }}</p>
+    </article>
+{%- endmacro %}
+
+{% macro insight_card(item) -%}
+    <article class="insight-card">
+        <span class="section-label">{{ item.title }}</span>
+        <strong class="insight-value">{{ item.value }}</strong>
+        <p>{{ item.description }}</p>
+    </article>
+{%- endmacro %}
+
+{% macro empty_state(title, message, action_href=None, action_label=None) -%}
+    <div class="empty-state">
+        <h3>{{ title }}</h3>
+        <p>{{ message }}</p>
+        {% if action_href and action_label %}
+            <a class="button button--secondary" href="{{ action_href }}">{{ action_label }}</a>
+        {% endif %}
+    </div>
+{%- endmacro %}
+
+{% macro detail_section(section) -%}
+    <article class="panel detail-panel">
+        <div class="panel-header">
+            <span class="section-label">{{ section.title }}</span>
+            <p>{{ section.description }}</p>
+        </div>
+
+        <dl class="detail-list">
+            {% for item in section.items %}
+                <div class="detail-row">
+                    <dt>{{ item.label }}</dt>
+                    <dd class="{% if item.monospace %}is-monospace{% endif %}">
+                        {% if item.href %}
+                            <a href="{{ item.href }}" target="_blank" rel="noreferrer">{{ item.value }}</a>
+                        {% else %}
+                            {{ item.value }}
+                        {% endif %}
+                    </dd>
+                </div>
+            {% endfor %}
+        </dl>
+    </article>
+{%- endmacro %}

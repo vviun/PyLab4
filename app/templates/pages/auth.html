@@ -1,0 +1,75 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}{{ auth_page.submit_label }} | GeoTrace{% endblock %}
+
+{% block page %}
+<section class="auth-layout">
+    <article class="panel panel--accent auth-context">
+        <span class="eyebrow">{{ auth_page.eyebrow }}</span>
+        <h1>{{ auth_page.title }}</h1>
+        <p class="page-lead">{{ auth_page.description }}</p>
+
+        <div class="feature-stack">
+            {% for feature in auth_page.features %}
+                <article class="feature-card">
+                    <strong>{{ feature.title }}</strong>
+                    <p>{{ feature.description }}</p>
+                </article>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="panel auth-form-panel">
+        <div class="panel-header">
+            <span class="section-label">Account access</span>
+            <h2>{{ auth_page.submit_label }}</h2>
+            <p>{{ auth_page.submit_description }}</p>
+        </div>
+
+        <form method="post" action="{{ auth_page.form_action }}" class="stack-form" data-loading-form>
+            <label class="field" for="username">
+                <span>Username</span>
+                <input
+                    id="username"
+                    name="username"
+                    type="text"
+                    value="{{ auth_page.username_value }}"
+                    autocomplete="username"
+                    minlength="3"
+                    maxlength="50"
+                    {% if auth_page.form_action == '/register' %}pattern="^[A-Za-z0-9_.-]+$"{% endif %}
+                    required
+                >
+                <small>{{ auth_page.username_help }}</small>
+            </label>
+
+            <label class="field" for="password">
+                <span>Password</span>
+                <div class="input-with-action">
+                    <input
+                        id="password"
+                        name="password"
+                        type="password"
+                        autocomplete="{% if auth_page.form_action == '/register' %}new-password{% else %}current-password{% endif %}"
+                        minlength="8"
+                        maxlength="128"
+                        required
+                    >
+                    <button type="button" class="field-action" data-password-toggle="#password">Show</button>
+                </div>
+                <small>{{ auth_page.password_help }}</small>
+            </label>
+
+            <button type="submit" class="button button--primary button--wide">
+                <span class="button-label">{{ auth_page.submit_label }}</span>
+                <span class="button-spinner" aria-hidden="true"></span>
+            </button>
+        </form>
+
+        <p class="auth-footer">
+            {{ auth_page.alternate_prompt }}
+            <a href="{{ auth_page.alternate_href }}">{{ auth_page.alternate_label }}</a>.
+        </p>
+    </article>
+</section>
+{% endblock %}
